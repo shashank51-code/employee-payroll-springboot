@@ -19,7 +19,7 @@ timestamp=datetime.now(timezone.utc).isoformat()
 rows=[]
 def auth(role):
     if not role:return {}
-    value=role+":"+(args.hr_password if role=="hr" else "viewer-demo")
+    value=role if ":" in role else role+":"+(args.hr_password if role=="hr" else "viewer-demo")
     return {"Authorization":"Basic "+base64.b64encode(value.encode()).decode()}
 def call(cid,method,path,code,expect,check=lambda _:True,role="viewer",body=None):
     headers=auth(role)
@@ -45,7 +45,7 @@ unique=datetime.now(timezone.utc).strftime("%H%M%S")
 deptcode="QA"+unique
 empcode="QA-"+unique
 month="2026-10"
-call("UI-01","GET","/",200,"HTML dashboard entry",lambda j:isinstance(j,str) and "LedgerPay" in j,role=None)
+call("UI-01","GET","/",200,"HTML dashboard entry",lambda j:isinstance(j,str) and "signup-form" in j and "login-form" in j,role=None)
 call("SYS-01","GET","/actuator/health",200,"UP",lambda j:j.get("status")=="UP",role=None)
 call("API-01","GET","/api/session",200,"read-only role",lambda j:j["canWrite"] is False)
 d=call("API-02","POST","/api/departments",201,"department created",lambda j:j["code"]==deptcode,role="hr",body={"code":deptcode,"name":"Smoke department"})
@@ -84,6 +84,21 @@ call("EDGE-07","POST","/api/payroll/runs",400,"invalid month rejected",role="hr"
 call("EDGE-08","POST","/api/payroll/runs",403,"viewer denied write",body=run)
 call("EDGE-09","GET","/api/employees",401,"unauthenticated request rejected",role=None)
 call("EDGE-10","GET","/api/payslips/99999999",404,"missing resource not found")
+username="smoke_reader_"+unique
+password="Demo!Only2026"
+credentials=username+":"+password
+call("API-19","POST","/api/signup",201,"new read-only viewer, no password echoed",lambda j:j=={"username":username,"role":"VIEWER"},role=None,body={"username":username,"password":password})
+call("SIGNUP-02","GET","/api/session",200,"new account login and viewer role",lambda j:j["username"]==username and j["canWrite"] is False and j["roles"]==["ROLE_VIEWER"],role=credentials)
+call("SIGNUP-03","GET","/api/dashboard",200,"new user can load authorized dashboard",lambda j:"employees" in j,role=credentials)
+call("SIGNUP-04","POST","/api/payroll/runs",403,"new user denied write",role=credentials,body=run)
+call("SIGNUP-05","POST","/api/signup",409,"case-insensitive duplicate rejected",role=None,body={"username":username.upper(),"password":"Different!2026"})
+call("SIGNUP-06","GET","/api/session",401,"incorrect password rejected",role=username+":Different!2026")
+call("SIGNUP-07","POST","/api/signup",400,"short password rejected",role=None,body={"username":"invalid_reader","password":"short"})
+call("SIGNUP-08","POST","/api/signup",400,"invalid username rejected",role=None,body={"username":"a-","password":password})
+call("SIGNUP-09","POST","/api/signup",400,"role escalation rejected",role=None,body={"username":"escalation_"+unique,"password":password,"role":"HR"})
+call("SIGNUP-10","POST","/api/signup",400,"reserved HR username violates minimum length",role=None,body={"username":"hr","password":password})
+call("SIGNUP-11","GET","/api/session",401,"client credential cleared; auth required",role=None)
+call("SIGNUP-12","GET","/api/dashboard",401,"dashboard denied after client sign-out",role=None)
 with open(args.report,"w",newline="",encoding="utf-8") as f:
     csv.writer(f).writerows([["Check ID","Method","Path","Expected","Observed (response excerpt)","Result","UTC execution time"],*rows])
 passed=sum(x[5]=="PASS" for x in rows)

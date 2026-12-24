@@ -7,7 +7,9 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.User;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import java.util.Locale;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.*;
@@ -16,13 +18,18 @@ import java.util.List;
 @Configuration
 class SecurityConfiguration {
     @Bean BCryptPasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder();}
-    @Bean InMemoryUserDetailsManager users(BCryptPasswordEncoder encoder,
+    @Bean UserDetailsService users(BCryptPasswordEncoder encoder, ViewerAccountRepository accounts,
             @Value("${payroll.auth.viewer-password}") String viewer,
             @Value("${payroll.auth.hr-password:}") String hr) {
-        var manager = new InMemoryUserDetailsManager();
-        manager.createUser(User.withUsername("viewer").password(encoder.encode(viewer)).roles("VIEWER").build());
-        if(!hr.isBlank()) manager.createUser(User.withUsername("hr").password(encoder.encode(hr)).roles("HR").build());
-        return manager;
+        String viewerHash=encoder.encode(viewer);
+        String hrHash=hr.isBlank()?null:encoder.encode(hr);
+        return raw -> {
+            String username=raw.toLowerCase(Locale.ROOT);
+            if(username.equals("viewer")) return User.withUsername(username).password(viewerHash).roles("VIEWER").build();
+            if(username.equals("hr") && hrHash!=null) return User.withUsername(username).password(hrHash).roles("HR").build();
+            ViewerAccount account=accounts.findById(username).orElseThrow(()->new UsernameNotFoundException("User not found"));
+            return User.withUsername(account.username).password(account.passwordHash).roles("VIEWER").build();
+        };
     }
 
     @Bean SecurityFilterChain chain(HttpSecurity http) throws Exception {
@@ -31,6 +38,7 @@ class SecurityConfiguration {
             .authorizeHttpRequests(auth->auth
                 .requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
                 .requestMatchers("/","/index.html","/styles.css","/app.js","/config.js","/favicon.svg","/actuator/health","/error").permitAll()
+                .requestMatchers(HttpMethod.POST,"/api/signup").permitAll()
                 .requestMatchers(HttpMethod.GET,"/api/**").hasAnyRole("VIEWER","HR")
                 .requestMatchers("/api/**").hasRole("HR").anyRequest().denyAll())
             .httpBasic(basic->basic.authenticationEntryPoint((request,response,ex)-> {

@@ -11,8 +11,16 @@
   <div class="login-visual"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4v16h15M10 14l4-5 4 2 3-5"/></svg></span> LedgerPay<span class="badge">PORTFOLIO</span></div>
     <div><p class="eyebrow">PAYROLL, IN PERSPECTIVE</p><h1>From employee records<br>to payday, simplified.</h1><p>Manage compensation, generate monthly payslips and understand department costs in one workspace.</p><div class="login-metric"><span>↗</span><div><strong>Payroll, without guesswork</strong><small>Versioned snapshots · auditable calculations</small></div></div></div>
     <p class="login-note">A Java · Spring Boot · PostgreSQL demonstration. All records are fictional and do not represent actual employee salaries.</p></div>
-  <div class="login-panel"><div class="login-card"><p class="eyebrow">WORKSPACE ACCESS</p><h2>Welcome to LedgerPay</h2><p class="muted">Sign in with your workspace role or explore the synthetic read-only demo.</p>
-    <form id="login-form"><label>Username<input name="username" autocomplete="username" required placeholder="hr or viewer"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Enter workspace password"></label><button class="primary wide" type="submit">Sign in <span>→</span></button></form>
+  <div class="login-panel"><div class="login-card"><p class="eyebrow">WORKSPACE ACCESS</p><h2 id="auth-title">Welcome to LedgerPay</h2><p id="auth-description" class="muted">Sign in with your workspace role or explore the synthetic read-only demo.</p>
+    <form id="login-form"><label>Username<input name="username" autocomplete="username" required placeholder="Enter your username"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Enter workspace password"></label><button class="primary wide" type="submit">Sign in <span>→</span></button></form>
+    <form id="signup-form" hidden><label>Choose a username<input name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" placeholder="e.g. portfolio_reader"></label>
+    <label>Create a password<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="64" placeholder="12–64 characters"></label>
+    <label>Confirm password<input name="confirmPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="64"></label>
+    <p class="muted small" style="margin-top:12px">Use a new demo-only password, not one you use elsewhere. No email or real employee data is needed.</p>
+    <button class="primary wide" type="submit">Create viewer account <span>→</span></button></form>
+    <p class="auth-switch" id="signup-prompt">New here? <button type="button" class="text-button" id="show-signup">Create an account</button></p>
+    <p class="auth-switch" id="login-prompt" hidden>Already registered? <button type="button" class="text-button" id="show-login">Sign in</button></p>
+    <p id="signup-message" class="success-text" role="status"></p>
     <div class="divider">OR</div><button class="secondary wide" id="demo-login">Explore read-only demo <span>→</span></button><p class="muted small" style="margin-top:18px">Demo access is read-only. HR credentials are configured by the app owner and never stored in the frontend.</p><p id="login-error" role="alert" class="error-text"></p>
   </div></div>
 </div>

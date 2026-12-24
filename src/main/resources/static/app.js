@@ -10,7 +10,7 @@ const esc=(s)=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":
 const json=(form)=>Object.fromEntries(new FormData(form).entries());
 const query=(obj)=>{const params=new URLSearchParams(Object.entries(obj).filter(([_,v])=>v!==undefined&&v!==null&&v!==""));return params.size?"?"+params:""};
 async function api(path,{method="GET",body}={}){
-    const response=await fetch(apiBase+"/api"+path,{method,headers:{Authorization:state.auth,...(body!==undefined?{"Content-Type":"application/json"}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});
+    const response=await fetch(apiBase+"/api"+path,{method,headers:{...(state.auth?{Authorization:state.auth}:{}),...(body!==undefined?{"Content-Type":"application/json"}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});
     let result;try{result=await response.json()}catch{result={message:"Server response could not be read"}}
     if(!response.ok){const details=Object.entries(result.fields||{}).map(([k,v])=>k+": "+v).join("; ");throw new Error((result.message||"Request failed ("+response.status+")")+(details?" — "+details:""))}
     return result;
@@ -24,8 +24,29 @@ async function login(username,password){try{
     await switchView("dashboard");
 }catch(err){state.auth=null;$("login-error").textContent=err.message}}
 $("login-form").addEventListener("submit",e=>{e.preventDefault();const values=json(e.currentTarget),button=e.currentTarget.querySelector("button");button.disabled=true;login(values.username,values.password).finally(()=>button.disabled=false)});
+function authMode(signup){
+    $("login-form").hidden=signup;$("signup-form").hidden=!signup;
+    $("signup-prompt").hidden=signup;$("login-prompt").hidden=!signup;
+    $("auth-title").textContent=signup?"Create your account":"Welcome to LedgerPay";
+    $("auth-description").textContent=signup?"Explore this synthetic payroll workspace with your own read-only viewer account.":"Sign in with your workspace role or explore the synthetic read-only demo.";
+    $("login-error").textContent="";$("signup-message").textContent="";
+}
+$("show-signup").onclick=()=>{authMode(true);$("signup-form").elements.username.focus()};
+$("show-login").onclick=()=>{authMode(false);$("login-form").elements.username.focus()};
+$("signup-form").onsubmit=async e=>{
+    e.preventDefault();const form=e.currentTarget,v=json(form),button=form.querySelector("button");
+    $("login-error").textContent="";$("signup-message").textContent="";
+    if(v.password!==v.confirmPassword){$("login-error").textContent="Passwords do not match.";return}
+    button.disabled=true;
+    try{
+        const result=await api("/signup",{method:"POST",body:{username:v.username,password:v.password}});
+        form.reset();authMode(false);$("login-form").elements.username.value=result.username;
+        $("signup-message").textContent="Account created! Sign in with your new password.";
+        $("login-form").elements.password.focus();
+    }catch(err){$("login-error").textContent=err.message}finally{button.disabled=false}
+};
 $("demo-login").onclick=()=>login("viewer","viewer-demo");
-function signout(){state.auth=null;state.session=null;$("app").hidden=true;$("login").hidden=false;$("login-form").reset();$("content").innerHTML="";$("modal").close()}
+function signout(){++viewEpoch;state.auth=null;state.session=null;$("app").hidden=true;$("login").hidden=false;$("login-form").reset();$("signup-form").reset();authMode(false);$("content").innerHTML="";$("modal").close()}
 $("logout").onclick=signout;$("avatar").onclick=()=>{if(confirm("Sign out of LedgerPay?"))signout()};$("avatar").setAttribute("title","Sign out");
 const canWrite=()=>state.session?.canWrite===true;
 const readNotice=()=>canWrite()?"":'<p class="notice">Read-only portfolio access. You can explore synthetic employee data, payroll history and reports. Adding/editing employees and generating payroll requires HR access.</p>';

@@ -8,6 +8,7 @@ An AI-assisted, interview-ready Java/Spring Boot portfolio implementation built 
 - Easiest PostgreSQL end-to-end setup: `docker compose up --build`, then open [localhost:8080](http://localhost:8080).
 - Local development without a PostgreSQL installation: `mvn spring-boot:run -Dspring-boot.run.profiles=local` (H2 in memory, PostgreSQL compatibility mode; not a substitute for PostgreSQL tests).
 - Seeded local accounts: `viewer / viewer-demo` (read only), `hr / hr-demo` (write). These are **local-only** sample credentials. The default production profile disables HR access unless `PAYROLL_HR_PASSWORD` is configured.
+- Click **Create an account**, choose a unique demo-only username and password (12–64 non-space printable characters), verify via sign-in and use sign-out to clear browser credentials. Signup always grants read-only access. No email or real employee information is collected. Public demo accounts persist in PostgreSQL; no password recovery or production account verification is provided.
 - With an existing PostgreSQL server, set `DATABASE_URL` (JDBC URL), `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_SCHEMA` (e.g. `payroll`), `PAYROLL_HR_PASSWORD` and run `mvn spring-boot:run`.
 - A limited JRE-only sandbox with jdk.compiler but no ct.sym can use `mvn -Pjre-sandbox test`; use normal full-JDK Maven for ordinary development.
 
@@ -18,7 +19,7 @@ An AI-assisted, interview-ready Java/Spring Boot portfolio implementation built 
 - **Service:** transactions and business rules. Gross = basic + allowances. Net = gross - deductions. Use exact `BigDecimal` with scale two instead of floating-point arithmetic. Deny negative components or deductions above gross.
 - **Repository:** Spring Data JPA/Hibernate reads and writes PostgreSQL tables. Flyway versioned schema. Departments own multiple employees; each employee can have multiple immutable payslip snapshots.
 - **Integrity:** unique employee/month constraint, ordered pessimistic locking for payroll generation, optimistic version on employees. Duplicate runs skip existing payslips instead of generating duplicates. Historical salary and department names are copied to each payslip; editing current employee data does not rewrite history.
-- **Security:** Spring Security role-based access (viewer GET API, HR read/write), BCrypt password hashing, stateless HTTP Basic authentication, explicit allowed frontend origin when cross-origin. Production HTTPS is required. This demo is not hardened for actual HR data. It intentionally exposes *fictional* payroll values to read-only demo visitors.
+- **Security:** Spring Security role-based access (viewer GET API, HR read/write), BCrypt password hashing, signup with a fixed viewer role, reserved HR/viewer usernames, case-insensitive unique usernames and stateless HTTP Basic authentication (logout clears in-memory credentials; there is no server session/token to revoke), explicit allowed frontend origin when cross-origin. Production HTTPS is required. This demo is not hardened for actual HR data. It intentionally exposes *fictional* payroll values to read-only demo visitors.
 - **Reports:** department counts and gross/deductions/net aggregation based on saved historical payslips, not current employee records.
 
 ## API catalogue
@@ -27,6 +28,7 @@ Authenticate using local viewer/HR credentials in the sandbox only, e.g. `curl -
 
 | Method | Path | Purpose |
 |---|---|---|
+| POST | /api/signup | Create read-only viewer demo account; returns 201 |
 | GET | /api/session | Current role, write permission |
 | GET | /api/departments | Directory |
 | GET | /api/departments/{id} | Department details |
@@ -73,7 +75,7 @@ Expected gross 45,500.00 and net 43,500.00. Department ID must already exist.
 
 ## Testing
 
-`mvn test` executes server-side integration checks for 18 distinct REST routes and negative cases (unauthenticated/wrong credentials, viewer restriction, duplicate code/email, invalid month, missing ID, negative/fractional amounts, excessive deductions, empty period). See `docs/API-TEST-REPORT.md` and CSV execution evidence for observed results. A separate HTTP smoke runner is included in `scripts/http-smoke.py` for an isolated PostgreSQL-backed server. **It creates fictional records and must only run against a disposable database.**
+`mvn test` executes server-side integration checks for 19 distinct REST routes and negative cases (unauthenticated/wrong credentials, viewer restriction, duplicate code/email, invalid month, missing ID, negative/fractional amounts, excessive deductions, empty period). See `docs/API-TEST-REPORT.md` and CSV execution evidence for observed results. A separate HTTP smoke runner is included in `scripts/http-smoke.py` for an isolated PostgreSQL-backed server. **It creates fictional records and must only run against a disposable database.**
 
 ## Render + PostgreSQL + Vercel (deployment instructions)
 

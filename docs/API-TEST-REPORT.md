@@ -69,3 +69,13 @@ Initial signup-test execution caught a test expectation mismatch for the reserve
 Observed API results: registration 201 with the username and VIEWER, correct new-account credentials 200, authenticated dashboard 200, duplicate case-insensitive username 409, invalid password/username 400, explicit HR role payload 400, new account's payroll write 403, wrong password 401, unauthenticated session and dashboard 401. Logout is client-side credential clearing for stateless Basic authentication, not server-token revocation; the HTTP checks simulate removal of credentials rather than a browser button click.
 
 See [actual PostgreSQL signup HTTP evidence](signup-http-smoke-results.csv) for all response status codes, assertions and execution timestamps. Original reports remain historical evidence, not evidence that signup existed in the first release.
+
+## Password minimum revision (24 Dec 2026)
+
+At user request, minimum signup password length changed from 12 to **8 characters**. Maximum remains 64, printable ASCII only, no spaces. All role, reserved username and BCrypt protections remain unchanged. Both signup UI password fields use the same length constraints.
+
+- **JUnit regression 35/35 PASS**: 29 payroll + 6 signup tests; the additional test confirms seven characters reject, eight create an account, and that account can log in as read-only. [JUnit evidence](min8-junit-results.csv)
+- **Real PostgreSQL HTTP regression 45/45 PASS**: PostgreSQL 16.16, isolated disposable schema `payroll_min8_test`, same 19 distinct REST contracts. New boundary checks observed 400 for seven characters, 201 for eight, and authenticated read-only session 200 for the eight-character password. Previously tested role escalation and HR write protections passed again. [HTTP evidence](min8-http-smoke-results.csv)
+- Vercel build and JavaScript syntax checks passed. Browser click-through should be verified against the redeployed site; no local browser pass claimed.
+
+The 12-character minimum described in the previous signup report is historical, superseded by this revision.

@@ -1,0 +1,5 @@
+{
+  "buildCommand": "sh scripts/build-vercel.sh",
+  "outputDirectory": "dist",
+  "framework": null
+}

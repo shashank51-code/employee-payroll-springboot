@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ledgerpay
+      POSTGRES_PASSWORD: local-only-demo-password
+      POSTGRES_DB: ledgerpay
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - payroll-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledgerpay -d ledgerpay"]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+  payroll:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/ledgerpay
+      DATABASE_USERNAME: ledgerpay
+      DATABASE_PASSWORD: local-only-demo-password
+      DATABASE_SCHEMA: payroll
+      PAYROLL_HR_PASSWORD: hr-demo
+      PAYROLL_VIEWER_PASSWORD: viewer-demo
+      PAYROLL_SEED: "true"
+volumes:
+  payroll-data:

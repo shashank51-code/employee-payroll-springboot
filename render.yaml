@@ -1,0 +1,25 @@
+# Connect a shared PostgreSQL database manually. Do not create paid resources.
+services:
+  - type: web
+    name: ledgerpay-payroll
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: DATABASE_SCHEMA
+        value: payroll
+      - key: PAYROLL_SEED
+        value: "true"
+      - key: PAYROLL_HR_PASSWORD
+        sync: false
+      - key: PAYROLL_ALLOWED_ORIGIN
+        sync: false
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=65 -XX:InitialRAMPercentage=15 -XX:+UseSerialGC"

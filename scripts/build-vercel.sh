@@ -8,4 +8,4 @@ esac
 mkdir -p dist
 cp src/main/resources/static/* dist/
 # Node safely serializes the chosen non-secret HTTPS origin.
-node -e 'const fs=require("fs");const u=new URL(process.env.VERCEL_API_BASE);if(u.protocol!=="https:"||u.username||u.password||u.pathname!=="/"||u.search||u.hash)throw new Error("Use an HTTPS origin only");fs.writeFileSync("dist/config.js","window.LEDGERPAY_API_BASE = "+JSON.stringify(u.origin)+";\\n")'
+node -e 'const fs=require("fs");const u=new URL(process.env.VERCEL_API_BASE);if(u.protocol!=="https:"||u.username||u.password||u.pathname!=="/"||u.search||u.hash)throw new Error("Use an HTTPS origin only");fs.writeFileSync("dist/config.js","window.LEDGERPAY_API_BASE = "+JSON.stringify(u.origin)+";\n")'

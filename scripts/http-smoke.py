@@ -99,6 +99,10 @@ call("SIGNUP-09","POST","/api/signup",400,"role escalation rejected",role=None,b
 call("SIGNUP-10","POST","/api/signup",400,"reserved HR username violates minimum length",role=None,body={"username":"hr","password":password})
 call("SIGNUP-11","GET","/api/session",401,"client credential cleared; auth required",role=None)
 call("SIGNUP-12","GET","/api/dashboard",401,"dashboard denied after client sign-out",role=None)
+call("BOUNDARY-01","POST","/api/signup",400,"seven-character password rejected",role=None,body={"username":"seven_"+unique,"password":"Demo123"})
+boundary_username="eight_"+unique
+call("BOUNDARY-02","POST","/api/signup",201,"eight-character password accepted",lambda j:j["username"]==boundary_username and j["role"]=="VIEWER",role=None,body={"username":boundary_username,"password":"Demo!123"})
+call("BOUNDARY-03","GET","/api/session",200,"eight-character password authenticates read-only account",lambda j:j["username"]==boundary_username and j["canWrite"] is False,role=boundary_username+":Demo!123")
 with open(args.report,"w",newline="",encoding="utf-8") as f:
     csv.writer(f).writerows([["Check ID","Method","Path","Expected","Observed (response excerpt)","Result","UTC execution time"],*rows])
 passed=sum(x[5]=="PASS" for x in rows)

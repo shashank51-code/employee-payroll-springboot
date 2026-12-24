@@ -8,7 +8,7 @@ An AI-assisted, interview-ready Java/Spring Boot portfolio implementation built 
 - Easiest PostgreSQL end-to-end setup: `docker compose up --build`, then open [localhost:8080](http://localhost:8080).
 - Local development without a PostgreSQL installation: `mvn spring-boot:run -Dspring-boot.run.profiles=local` (H2 in memory, PostgreSQL compatibility mode; not a substitute for PostgreSQL tests).
 - Seeded local accounts: `viewer / viewer-demo` (read only), `hr / hr-demo` (write). These are **local-only** sample credentials. The default production profile disables HR access unless `PAYROLL_HR_PASSWORD` is configured.
-- Click **Create an account**, choose a unique demo-only username and password (12–64 non-space printable characters), verify via sign-in and use sign-out to clear browser credentials. Signup always grants read-only access. No email or real employee information is collected. Public demo accounts persist in PostgreSQL; no password recovery or production account verification is provided.
+- Click **Create an account**, choose a unique demo-only username and password (8–64 non-space printable characters), verify via sign-in and use sign-out to clear browser credentials. Signup always grants read-only access. No email or real employee information is collected. Public demo accounts persist in PostgreSQL; no password recovery or production account verification is provided.
 - With an existing PostgreSQL server, set `DATABASE_URL` (JDBC URL), `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_SCHEMA` (e.g. `payroll`), `PAYROLL_HR_PASSWORD` and run `mvn spring-boot:run`.
 - A limited JRE-only sandbox with jdk.compiler but no ct.sym can use `mvn -Pjre-sandbox test`; use normal full-JDK Maven for ordinary development.
 

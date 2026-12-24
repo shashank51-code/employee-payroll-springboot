@@ -14,8 +14,8 @@
   <div class="login-panel"><div class="login-card"><p class="eyebrow">WORKSPACE ACCESS</p><h2 id="auth-title">Welcome to LedgerPay</h2><p id="auth-description" class="muted">Sign in with your workspace role or explore the synthetic read-only demo.</p>
     <form id="login-form"><label>Username<input name="username" autocomplete="username" required placeholder="Enter your username"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Enter workspace password"></label><button class="primary wide" type="submit">Sign in <span>→</span></button></form>
     <form id="signup-form" hidden><label>Choose a username<input name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" placeholder="e.g. portfolio_reader"></label>
-    <label>Create a password<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="64" placeholder="12–64 characters"></label>
-    <label>Confirm password<input name="confirmPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="64"></label>
+    <label>Create a password<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="64" pattern="[!-~]{8,64}" title="Use 8–64 printable ASCII characters without spaces" placeholder="8–64 characters"></label>
+    <label>Confirm password<input name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="64" pattern="[!-~]{8,64}" title="Use 8–64 printable ASCII characters without spaces"></label>
     <p class="muted small" style="margin-top:12px">Use a new demo-only password, not one you use elsewhere. No email or real employee data is needed.</p>
     <button class="primary wide" type="submit">Create viewer account <span>→</span></button></form>
     <p class="auth-switch" id="signup-prompt">New here? <button type="button" class="text-button" id="show-signup">Create an account</button></p>

@@ -25,7 +25,7 @@ class SignupController {
 
     record SignupInput(
         @NotBlank @Pattern(regexp="[A-Za-z0-9_]{3,32}",message="Use 3–32 letters, numbers or underscores") String username,
-        @NotBlank @Pattern(regexp="[!-~]{12,64}",message="Use 12–64 printable ASCII characters, without spaces") String password
+        @NotBlank @Pattern(regexp="[!-~]{8,64}",message="Use 8–64 printable ASCII characters, without spaces") String password
     ) {
         @JsonAnySetter public void rejectExtra(String key, JsonNode ignored) {
             throw new IllegalArgumentException("Unexpected signup property");

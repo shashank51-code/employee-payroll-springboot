@@ -54,6 +54,13 @@ class SignupIntegrationTest {
         signup(Map.of("username","valid_name","password","x".repeat(65))).andExpect(status().isBadRequest());
         signup(Map.of("username","valid_name")).andExpect(status().isBadRequest());
     }
+    @Test void passwordMinimumBoundary()throws Exception{
+        signup(Map.of("username","seven_char","password","Demo123")).andExpect(status().isBadRequest());
+        assertThat(accounts.existsById("seven_char")).isFalse();
+        signup(Map.of("username","eight_char","password","Demo!123")).andExpect(status().isCreated());
+        mvc.perform(get("/api/session").with(httpBasic("eight_char","Demo!123"))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.canWrite").value(false));
+    }
     @Test void escalationPayloadRejectedAndReadOnlyEnforced()throws Exception{
         signup(Map.of("username","bad_role","password",PASSWORD,"role","HR")).andExpect(status().isBadRequest());
         signup(Map.of("username","bad_roles","password",PASSWORD,"roles","HR")).andExpect(status().isBadRequest());

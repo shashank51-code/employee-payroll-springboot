@@ -16,7 +16,7 @@ const path=require("node:path");
   await page.getByRole("heading",{name:"Welcome to LedgerPay"}).waitFor();
   await page.getByRole("button",{name:"Create an account"}).click();
   await page.getByRole("heading",{name:"Create your account"}).waitFor();
-  const username="ui_reader_"+Date.now(),password="Demo!Only2026";
+  const username="ui_reader_"+Date.now(),password="Demo!123";
   await page.locator("#signup-form [name=username]").fill(username);
   await page.locator("#signup-form [name=password]").fill(password);
   await page.locator("#signup-form [name=confirmPassword]").fill("Different!2026");

@@ -1,25 +1,38 @@
-# Connect a shared PostgreSQL database manually. Do not create paid resources.
+# Free demo, using the existing Render Postgres instance; no credentials in Git.
 services:
   - type: web
     name: ledgerpay-payroll
     runtime: docker
+    region: singapore
     plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /actuator/health
     envVars:
       - key: DATABASE_URL
-        sync: false
+        value: "jdbc:postgresql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}"
+      - key: DATABASE_HOST
+        fromDatabase:
+          name: shashank-portfolio-demo
+          property: host
+      - key: DATABASE_PORT
+        fromDatabase:
+          name: shashank-portfolio-demo
+          property: port
+      - key: DATABASE_NAME
+        fromDatabase:
+          name: shashank-portfolio-demo
+          property: database
       - key: DATABASE_USERNAME
-        sync: false
+        fromDatabase:
+          name: shashank-portfolio-demo
+          property: user
       - key: DATABASE_PASSWORD
-        sync: false
+        fromDatabase:
+          name: shashank-portfolio-demo
+          property: password
       - key: DATABASE_SCHEMA
         value: payroll
       - key: PAYROLL_SEED
         value: "true"
-      - key: PAYROLL_HR_PASSWORD
-        sync: false
-      - key: PAYROLL_ALLOWED_ORIGIN
-        sync: false
       - key: JAVA_TOOL_OPTIONS
         value: "-XX:MaxRAMPercentage=65 -XX:InitialRAMPercentage=15 -XX:+UseSerialGC"

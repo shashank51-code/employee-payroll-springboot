@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LedgerPay — Payroll workspace</title>
+<meta name="description" content="Synthetic-data payroll management portfolio project">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="login" class="login-shell">
+  <div class="login-visual"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4v16h15M10 14l4-5 4 2 3-5"/></svg></span> LedgerPay<span class="badge">PORTFOLIO</span></div>
+    <div><p class="eyebrow">PAYROLL, IN PERSPECTIVE</p><h1>From employee records<br>to payday, simplified.</h1><p>Manage compensation, generate monthly payslips and understand department costs in one workspace.</p><div class="login-metric"><span>↗</span><div><strong>Payroll, without guesswork</strong><small>Versioned snapshots · auditable calculations</small></div></div></div>
+    <p class="login-note">A Java · Spring Boot · PostgreSQL demonstration. All records are fictional and do not represent actual employee salaries.</p></div>
+  <div class="login-panel"><div class="login-card"><p class="eyebrow">WORKSPACE ACCESS</p><h2>Welcome to LedgerPay</h2><p class="muted">Sign in with your workspace role or explore the synthetic read-only demo.</p>
+    <form id="login-form"><label>Username<input name="username" autocomplete="username" required placeholder="hr or viewer"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Enter workspace password"></label><button class="primary wide" type="submit">Sign in <span>→</span></button></form>
+    <div class="divider">OR</div><button class="secondary wide" id="demo-login">Explore read-only demo <span>→</span></button><p class="muted small" style="margin-top:18px">Demo access is read-only. HR credentials are configured by the app owner and never stored in the frontend.</p><p id="login-error" role="alert" class="error-text"></p>
+  </div></div>
+</div>
+<div id="app" hidden class="app-shell">
+  <aside class="sidebar"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4v16h15M10 14l4-5 4 2 3-5"/></svg></span>LedgerPay</div><div class="workspace-label">WORKSPACE <span>01</span></div>
+    <nav aria-label="Main navigation">
+      <button class="nav-button active" data-view="dashboard"><span>◈</span> Overview</button>
+      <button class="nav-button" data-view="employees"><span>♙</span> Employees</button>
+      <button class="nav-button" data-view="departments"><span>▤</span> Departments</button>
+      <button class="nav-button" data-view="payroll"><span>▣</span> Payroll runs</button>
+      <button class="nav-button" data-view="payslips"><span>▱</span> Payslips</button>
+      <button class="nav-button" data-view="reports"><span>▥</span> Reports</button>
+    </nav>
+    <div class="sidebar-footer"><div class="demo-label"><span class="status-dot"></span> Portfolio demo</div><small>Synthetic employee data</small><button class="logout" id="logout">Sign out ↗</button></div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="top-actions"><span class="role-chip" id="role-chip"></span><span class="avatar" id="avatar">V</span></div></header>
+    <div class="content" id="content" aria-live="polite"></div>
+    <footer class="footer">LedgerPay portfolio demo · No live payroll or statutory tax calculations · INR</footer>
+  </main>
+</div>
+<dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button type="button" class="icon-button" id="modal-close" aria-label="Close dialog">×</button></div><div id="modal-body"></div></dialog>
+<div id="toast" role="status" hidden></div><div id="print-content"></div>
+<script src="/config.js"></script><script src="/app.js" defer></script>
+</body></html>

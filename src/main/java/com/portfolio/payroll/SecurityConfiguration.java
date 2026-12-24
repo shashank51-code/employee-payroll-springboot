@@ -30,7 +30,7 @@ class SecurityConfiguration {
             .sessionManagement(x->x.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth->auth
                 .requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
-                .requestMatchers("/","/index.html","/styles.css","/app.js","/favicon.svg","/actuator/health","/error").permitAll()
+                .requestMatchers("/","/index.html","/styles.css","/app.js","/config.js","/favicon.svg","/actuator/health","/error").permitAll()
                 .requestMatchers(HttpMethod.GET,"/api/**").hasAnyRole("VIEWER","HR")
                 .requestMatchers("/api/**").hasRole("HR").anyRequest().denyAll())
             .httpBasic(basic->basic.authenticationEntryPoint((request,response,ex)-> {

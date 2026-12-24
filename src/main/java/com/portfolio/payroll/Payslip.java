@@ -8,7 +8,7 @@ import java.time.Instant;
 @Table(name = "payslips", uniqueConstraints = @UniqueConstraint(name = "uq_employee_month", columnNames = {"employee_id", "pay_month"}))
 class Payslip {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) Long id;
-    @ManyToOne(optional = false, fetch = FetchType.LAZY) @JoinColumn(name = "employee_id") Employee employee;
+    @ManyToOne(optional = false, fetch = FetchType.EAGER) @JoinColumn(name = "employee_id") Employee employee;
     @Column(nullable = false, length = 24) String employeeCode;
     @Column(nullable = false, length = 100) String employeeName;
     @Column(nullable = false, length = 12) String departmentCode;

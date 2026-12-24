@@ -12,7 +12,7 @@ class Employee {
     @Column(nullable = false, length = 100) String fullName;
     @Column(nullable = false, length = 160, unique = true) String email;
     @Column(nullable = false, length = 80) String jobTitle;
-    @ManyToOne(optional = false, fetch = FetchType.LAZY) @JoinColumn(name = "department_id") Department department;
+    @ManyToOne(optional = false, fetch = FetchType.EAGER) @JoinColumn(name = "department_id") Department department;
     @Column(nullable = false, precision = 14, scale = 2) BigDecimal basicPay;
     @Column(nullable = false, precision = 14, scale = 2) BigDecimal allowances;
     @Column(nullable = false, precision = 14, scale = 2) BigDecimal deductions;

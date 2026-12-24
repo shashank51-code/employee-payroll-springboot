@@ -52,3 +52,20 @@ Start the application against a **new disposable** PostgreSQL schema with `PAYRO
 ```sh
 python scripts/http-smoke.py --allow-write-demo --base http://127.0.0.1:8080 --report docs/http-smoke-results.csv
 ```
+
+## Signup follow-up (24 Dec 2026)
+
+The earlier report did not cover personal account signup: that feature did not exist in the original release. The new V2 Flyway migration creates a persistent viewer-account table with a unique normalized username, BCrypt hash and timestamp. Public signup requires 3–32 alphanumeric/underscore username characters and a 12–64 character printable ASCII password without spaces. The UI checks password confirmation. All public signup accounts have read-only viewer permission; HR is operator-configured only. No real payroll data or email address is collected.
+
+| Suite | Result | Scope |
+|---|---|---|
+| Spring Boot JUnit integration regression | **34/34 PASS** | 29 original cases plus 5 signup-specific tests; 19 distinct REST contracts; actual BCrypt hashing checked, no failures/errors/skips. [JUnit evidence](signup-junit-results.csv) |
+| Real PostgreSQL HTTP regression | **42/42 PASS** | Executable Spring Boot JAR, PostgreSQL 16.16, isolated schema `payroll_signup_test`, Flyway V1 and V2. All original 30 checks plus 12 signup/access checks. **19 distinct REST route contracts**. |
+| Static UI entry and split-host build | PASS | Served HTML contains login and signup forms; JavaScript and generated Vercel config parse successfully. |
+| Interactive signup UI | Not executed locally | Added browser test of account creation, confirmation mismatch, sign-in, dashboard, role indicator and sign-out. Local Chromium executable missing; live hosted browser click-through still needed. |
+
+Initial signup-test execution caught a test expectation mismatch for the reserved two-character HR username (validation returns 400 before reserved username checking). A concurrent package build also invalidated test classpath scanning. Corrected the test expectation, ran the build/test separately and observed the final pass results above.
+
+Observed API results: registration 201 with the username and VIEWER, correct new-account credentials 200, authenticated dashboard 200, duplicate case-insensitive username 409, invalid password/username 400, explicit HR role payload 400, new account's payroll write 403, wrong password 401, unauthenticated session and dashboard 401. Logout is client-side credential clearing for stateless Basic authentication, not server-token revocation; the HTTP checks simulate removal of credentials rather than a browser button click.
+
+See [actual PostgreSQL signup HTTP evidence](signup-http-smoke-results.csv) for all response status codes, assertions and execution timestamps. Original reports remain historical evidence, not evidence that signup existed in the first release.
